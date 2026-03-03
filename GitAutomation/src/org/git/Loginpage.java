@@ -11,50 +11,71 @@ public class Loginpage {
 
     public static void main(String[] args) {
 
-        // Step 1: Set ChromeDriver path manually
+        // Step 1: Set ChromeDriver path
         System.setProperty("webdriver.chrome.driver",
                 "C:\\Users\\VSS00\\eclipse-workspaceSK\\Git\\ChromeDriver\\chromedriver.exe");
 
-        // Step 2: Launch Chrome browser
+        // Step 2: Launch browser
         WebDriver driver = new ChromeDriver();
         driver.manage().window().maximize();
 
         try {
             System.out.println("Opening the login page...");
-
-            // Step 3: Navigate to website
             driver.get("https://www.saucedemo.com/");
 
-            // Step 4: Explicit wait (Selenium 4)
+            // Step 3: Explicit wait
             WebDriverWait wait = new WebDriverWait(driver, (10));
 
-            // Step 5: Locate username and password fields
-            System.out.println("Entering credentials...");
-            WebElement username = wait.until(
-                    ExpectedConditions.visibilityOfElementLocated(By.id("user-name")));
-            WebElement password = driver.findElement(By.id("password"));
+            // ======= TEST 1: Valid Login =======
+            performLogin(driver, wait, "standard_user", "secret_sauce");
 
-            username.sendKeys("standard_user");
-            password.sendKeys("secret_sauce");
-
-            // Step 6: Click login button
-            System.out.println("Clicking login button...");
-            WebElement loginBtn = driver.findElement(By.id("login-button"));
-            loginBtn.click();
-
-            // Step 7: Verify login
-            wait.until(ExpectedConditions.urlContains("inventory"));
+            // Verify successful login
             WebElement productLabel = wait.until(
                     ExpectedConditions.visibilityOfElementLocated(By.className("title")));
             System.out.println("Login Verified: " + productLabel.getText());
-            System.out.println("Login Successful!");
+
+            // ======= LOGOUT =======
+            logout(driver, wait);
+
+            // ======= TEST 2: Invalid Login =======
+            performLogin(driver, wait, "invalid_user", "wrong_pass");
+
+            // Check error message
+            WebElement errorMsg = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(By.cssSelector("h3[data-test='error']")));
+            System.out.println("Error Message Displayed: " + errorMsg.getText());
 
         } catch (Exception e) {
             e.printStackTrace();
-            // Optionally, take screenshot here
+            // Optionally, capture screenshot here
         } finally {
-            // Step 8: Close browser
             driver.quit();
         }
+    }
+
+    // ===== Helper Method: Perform Login =====
+    public static void performLogin(WebDriver driver, WebDriverWait wait, String usernameText, String passwordText) {
+        System.out.println("Entering username: " + usernameText);
+        WebElement username = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("user-name")));
+        WebElement password = driver.findElement(By.id("password"));
+        username.clear();
+        username.sendKeys(usernameText);
+        password.clear();
+        password.sendKeys(passwordText);
+
+        System.out.println("Clicking Login button...");
+        WebElement loginBtn = driver.findElement(By.id("login-button"));
+        loginBtn.click();
+    }
+
+    // ===== Helper Method: Logout =====
+    public static void logout(WebDriver driver, WebDriverWait wait) {
+        System.out.println("Performing logout...");
+        WebElement menuBtn = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("react-burger-menu-btn")));
+        menuBtn.click();
+
+        WebElement logoutLink = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("logout_sidebar_link")));
+        logoutLink.click();
+        System.out.println("Logout Successful!");
     }
 }
